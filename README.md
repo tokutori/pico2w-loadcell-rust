@@ -62,16 +62,31 @@ Embassyの固定コミット、SHA-256、配布ライセンスを記録してい
 [採用版TrouBLEの公式サンプル](https://github.com/embassy-rs/trouble/blob/29b0c515831e4be2bba5e55616bfa6297d75db31/examples/apps/src/ble_bas_peripheral.rs)、
 [btleplugの通知受信例](https://github.com/deviceplug/btleplug/blob/master/examples/subscribe_notify_characteristic.rs)。
 
-## Wiring (Pico GP number, not physical pin number)
+## Wiring for the 20 × 14 main board (revision 2)
 
-| Cell | Pico DAT | Pico CLK | Translator channels |
-|---|---|---|---|
-| 1 | GP2 (Pin 4) | GP3 (Pin 5) | A0/B0, A1/B1 |
-| 2 | GP4 (Pin 6) | GP5 (Pin 7) | A2/B2, A3/B3 |
-| 3 | GP6 (Pin 9) | GP7 (Pin 10) | A4/B4, A5/B5 |
-| 4 | GP8 (Pin 11) | GP9 (Pin 12) | A6/B6, A7/B7 |
+**Use revision 2 firmware with this wiring.** Earlier firmware drives GP10
+as `/OE`. This board uses GP10 for the LC4 clock and GP1 for `/OE`.
 
-- GP10 (Pin 14) -> translator `/OE` (low=enabled).
+The AE-LLCNV8-DIP20 plugs into the component side. With USB on the
+left and both six-pin connectors at the bottom, the module's semicircular
+silkscreen mark faces right. VA is at its upper-right corner.
+
+All coordinates below refer to the solder side, USB on the right,
+connectors at the bottom. Columns run from T to A, rows from 01 to 14.
+D1–D4 carry HX711 DOUT (Pico inputs). C1–C4 carry PD_SCK (Pico outputs).
+
+| Cell | Pico DOUT | Pico PD_SCK | DOUT channel | PD_SCK channel | DOUT pad | PD_SCK pad |
+|---|---|---|---|---|---|---|
+| 1 | GP5 (pin 7) | GP4 (pin 6) | A7/B7 | A6/B6 | D14 | E14 |
+| 2 | GP6 (pin 9) | GP7 (pin 10) | A5/B5 | A4/B4 | F14 | G14 |
+| 3 | GP8 (pin 11) | GP9 (pin 12) | A3/B3 | A2/B2 | N14 | O14 |
+| 4 | GP11 (pin 15) | GP10 (pin 14) | A1/B1 | A0/B0 | P14 | Q14 |
+
+- GP1 (pin 2, B08) -> translator `/OE` (pin 11, F12). The firmware holds
+  this pin high during initialization and drives it low to enable translation.
+- Socket corners on the solder side are O09 (VA, 1), F09 (GND, 10),
+  F12 (/OE, 11) and O12 (VB, 20).
+- The connectors share VBUS at C14 and M14, and ground at H14 and R14.
 - Pico 3V3(OUT) (Pin 36) -> translator VA; Pico VBUS (Pin 40) ->
   translator VB and HX711 boards' CN1-1 VDD (USB powered only).
 - Common GND -> translator GND, HX711 boards' CN1-6 GND.
@@ -222,7 +237,7 @@ chip stepping, solder joints and waveforms have not been inspected.
 | USB lifecycle | End acquisition on reset, configuration changes and suspend, independently of DTR and endpoint error returns. Resume starts a new raw session; rapid events cannot reuse an old session. |
 | HX711 board | CN1/CN2/CN3 mapping and J3/J4 closed, J1/J2/J5/J6 open match the board manual. RATE is wired LOW: nominally 10 SPS, not 80 SPS through a software setting. |
 | FXMA108 | VA=3.3 V, VB=5 V, /OE LOW enable and `Pull::None` match the translator requirements. Its bus hold means a disconnected data input need not time out. Do not add pull resistors to active translated data lines as a generic fix. |
-| Pico 2 W / RP2350 | GP2-GP10 mapping and ARM target agree. Reserved flash/RAM fit the board. Default Embassy clocks are 150 MHz system / 48 MHz USB, satisfying the RP2350-E12 clock workaround. |
+| Pico 2 W / RP2350 | GP1 controls /OE. GP4 through GP11 connect to the eight translator channels. Reserved flash/RAM fit the board. Default Embassy clocks are 150 MHz system / 48 MHz USB, satisfying the RP2350-E12 clock workaround. |
 | SC134 | Nominal 77,309 counts/kg is consistent with the 1.8 mV/V sheet and ratiometric AVDD excitation. Older documentation instead gives 1.75 mV/V and a 5 V minimum. Calibrate each unit and identify its applicable specification. |
 
 RP2350-E9 applies to **A2** silicon (the current datasheet lists A3 as fixed).

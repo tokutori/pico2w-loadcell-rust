@@ -184,15 +184,13 @@ async fn main(spawner: Spawner) {
 
     // The Akizuki FXMA108 board has an OE pull-up. OE=LOW enables it.
     // Creating this output HIGH keeps it disabled during initialization.
-    let mut oe = Output::new(p.PIN_10, Level::High);
+    let mut oe = Output::new(p.PIN_1, Level::High);
+
+    // Revision 2 wiring, in LC1 through LC4 order. Each pair is DOUT, PD_SCK.
     let mut sensors = [
         Hx711::new(
-            Input::new(p.PIN_2, Pull::None),
-            Output::new(p.PIN_3, Level::Low),
-        ),
-        Hx711::new(
-            Input::new(p.PIN_4, Pull::None),
-            Output::new(p.PIN_5, Level::Low),
+            Input::new(p.PIN_5, Pull::None),
+            Output::new(p.PIN_4, Level::Low),
         ),
         Hx711::new(
             Input::new(p.PIN_6, Pull::None),
@@ -201,6 +199,10 @@ async fn main(spawner: Spawner) {
         Hx711::new(
             Input::new(p.PIN_8, Pull::None),
             Output::new(p.PIN_9, Level::Low),
+        ),
+        Hx711::new(
+            Input::new(p.PIN_11, Pull::None),
+            Output::new(p.PIN_10, Level::Low),
         ),
     ];
 
